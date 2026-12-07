@@ -6212,7 +6212,7 @@ impl Studio {
                                 let (speed, long) = if asked { (2.4, 6.0) } else { (1.6, 1.5) };
                                 let step = 1.0 + speed * dt;
                                 let wanted = if asked { (ratio.ln()).abs() > 0.04 } else { ratio > 1.0 };
-                                let stuck = (ratio > 1.0 && self.view.scale >= 119.5) || (ratio < 1.0 && self.view.scale <= 1.01);
+                                let stuck = (ratio > 1.0 && self.view.scale >= crate::canvas::MAX_SCALE - 0.5) || (ratio < 1.0 && self.view.scale <= crate::canvas::MIN_SCALE + 0.01);
                                 if canvas.shrink(4.0).contains(run.pointer)
                                     && wanted
                                     && !stuck

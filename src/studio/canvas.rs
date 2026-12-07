@@ -14,6 +14,12 @@ pub struct View {
     pub scale: f32,
 }
 
+/// The view's least and greatest scale, screen points per millimetre. (At
+/// the most, a millimetre of the design is 200 points: about 4000% on a
+/// dense laptop display, 5300% at 96 dpi.)
+pub const MIN_SCALE: f32 = 1.0;
+pub const MAX_SCALE: f32 = 200.0;
+
 impl Default for View {
     fn default() -> Self {
         View {
@@ -35,20 +41,20 @@ impl View {
     /// Zoom by `factor`, keeping the design point under `anchor` fixed.
     pub fn zoom_at(&mut self, rect: Rect, anchor: Pos2, factor: f32) {
         let before = self.to_design(rect, anchor);
-        self.scale = (self.scale * factor).clamp(1.0, 120.0);
+        self.scale = (self.scale * factor).clamp(MIN_SCALE, MAX_SCALE);
         let after = self.to_design(rect, anchor);
         self.center = self.center + (before - after);
     }
     /// Scale by `factor` about the canvas center (the interface changing
     /// size under a design that isn't to).
     pub fn rescale(&mut self, factor: f32) {
-        self.scale = (self.scale * factor).clamp(1.0, 120.0);
+        self.scale = (self.scale * factor).clamp(MIN_SCALE, MAX_SCALE);
     }
     /// Fit a box of `w_mm` × `h_mm` centered at `c` into `rect`.
     pub fn fit(&mut self, rect: Rect, c: P, w_mm: f64, h_mm: f64) {
         self.center = c;
         let s = (rect.width() as f64 / (w_mm * 1.15)).min(rect.height() as f64 / (h_mm * 1.15));
-        self.scale = (s as f32).clamp(1.0, 120.0);
+        self.scale = (s as f32).clamp(MIN_SCALE, MAX_SCALE);
     }
 }
 
